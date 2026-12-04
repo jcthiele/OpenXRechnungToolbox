@@ -19,6 +19,9 @@
 	<jsign.url>https://github.com/ebourg/jsign/releases/download/6.0/jsign-6.0.jar</jsign.url>
     <swt.version>4.6.1</swt.version> 
     <swt.version.aarch64>3.127.0</swt.version.aarch64> 
+    <!-- SWT 4.6.1 only knows WebKitGTK 1/3.0 (long gone from current distros) and falls back to XULRunner,
+         which crashes the HTML viewer on GTK3. Recent SWT uses webkit2gtk-4.1/4.0. Requires Java 21+. -->
+    <swt.version.linux64>3.135.0</swt.version.linux64> 
 	<swt.version.mac32>4.4.2</swt.version.mac32>
     <lombok.version>1.18.24</lombok.version>
   
@@ -407,9 +410,17 @@
 		<id>linux_64bit</id>
 		<dependencies>
 			<dependency>
-				<groupId>org.eclipse.swt</groupId>
+				<groupId>org.eclipse.platform</groupId>
 				<artifactId>org.eclipse.swt.gtk.linux.x86_64</artifactId>
-				<version>${swt.version}</version>
+				<version>${swt.version.linux64}</version>
+				<!-- the fragment is self-contained; its dependency on the org.eclipse.swt host bundle would pull in the
+				     SWT fragment of the *build* machine's OS (e.g. win32 when building all archs on Windows) -->
+				<exclusions>
+					<exclusion>
+						<groupId>*</groupId>
+						<artifactId>*</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 		</dependencies>
 	    <build>	        
