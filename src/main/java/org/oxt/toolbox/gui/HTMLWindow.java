@@ -3,6 +3,9 @@ package org.oxt.toolbox.gui;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import javax.xml.transform.TransformerException;
 
@@ -13,6 +16,7 @@ import org.eclipse.swt.events.SelectionAdapter;
 import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.*;
+import org.eclipse.swt.program.Program;
 import org.eclipse.swt.widgets.*;
 import org.oxt.toolbox.helpers.AppProperties;
 import org.oxt.toolbox.helpers.CustomHelpSelectionAdapter;
@@ -229,6 +233,40 @@ public class HTMLWindow {
 	}
 
 	/**
+	 * Method to display html in the system's default browser. Used as fallback if no
+	 * internal browser widget can be created (e.g. if WebKitGTK is not installed on Linux).
+	 * The user is asked first, since the document is then shown outside of the toolbox.
+	 * @param html html string to be displayed
+	 */
+	private void openInExternalBrowser(String html) {
+		Shell parent = shell.getDisplay().getActiveShell();
+		if (parent == null) {
+			parent = shell;
+		}
+		MessageBox question = new MessageBox(parent, SWT.ICON_QUESTION | SWT.YES | SWT.NO);
+		question.setText(AppWindow.resourceBundle.getString("html_noWebViewTitle"));
+		question.setMessage(AppWindow.resourceBundle.getString("html_noWebViewQuestion"));
+		if (question.open() != SWT.YES) {
+			return;
+		}
+		try {
+			// temp file is only readable by the current user and removed when the toolbox exits
+			Path htmlFile = Files.createTempFile("oxt_", ".html");
+			htmlFile.toFile().deleteOnExit();
+			Files.write(htmlFile, html.getBytes(StandardCharsets.UTF_8));
+			if (!Program.launch(htmlFile.toString())) {
+				throw new IOException("No program found to open " + htmlFile);
+			}
+		} catch (IOException e) {
+			logger.error(e.getMessage());
+			MessageBox messageBox = new MessageBox(parent, SWT.ICON_WARNING | SWT.OK);
+			messageBox.setText(AppWindow.resourceBundle.getString("html_saveerrortext"));
+			messageBox.setMessage(AppWindow.resourceBundle.getString("html_externalBrowserError"));
+			messageBox.open();
+		}
+	}
+
+	/**
 	 * Method to create and fill browser window.
 	 * @param display Display widget
 	 * @param viz instance of VisualizerImpl
@@ -256,7 +294,16 @@ public class HTMLWindow {
         GridData data = new GridData();
         data.horizontalSpan = 3;
  
-        final Browser browser = new Browser(shell, SWT.NONE);
+        final Browser browser;
+        try {
+            browser = new Browser(shell, SWT.NONE);
+        } catch (SWTError e) {
+            // no internal browser engine available (e.g. WebKitGTK not installed on Linux)
+            logger.error(e.getMessage());
+            openInExternalBrowser(html);
+            shell.dispose();
+            return;
+        }
         data = new GridData();
         data.horizontalAlignment = GridData.FILL;
         data.verticalAlignment = GridData.FILL;
