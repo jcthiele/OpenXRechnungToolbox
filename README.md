@@ -32,6 +32,8 @@ In diesem Fall laden Sie einfach das zip-Archiv für Ihr Betriebssystem (Windows
 
 Die OpenXRechnungToolbox Version 3.0.0 benötigt eine Java-Installation Version 9 oder höher. Wenn Sie die Installationsroutine für Windows 64-bit nutzen, wird Java direkt mitgeliefert (daher ist die Dateigröße auch entsprechend umfangreich). Hier entfällt die Voraussetzung, dass eine Java-Installation vorhanden sein muss.
 
+Unter Linux (64-bit) wird Java Version 21 oder höher benötigt, da dort eine aktuelle SWT-Version verwendet wird, die mit den heute verfügbaren WebKitGTK-Versionen (webkit2gtk-4.1 bzw. -4.0) zusammenarbeitet.
+
 
 ## Benutzung
 

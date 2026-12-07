@@ -1,2 +1,1 @@
-export SWT_GTK3=0
-java -Dlog4j2.configurationFile=./resources/log4j2.xml -jar OpenXRechnungToolbox.jar --config resources/app.config
+java --enable-native-access=ALL-UNNAMED -Dlog4j2.configurationFile=./resources/log4j2.xml -jar OpenXRechnungToolbox.jar --config resources/app.config
