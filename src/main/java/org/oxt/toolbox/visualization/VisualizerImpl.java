@@ -169,7 +169,7 @@ public class VisualizerImpl implements IVisualizer {
         DOMSource source = new DOMSource(doc);
  
         // Create an instance of the TransformerFactory
-        TransformerFactory transfomerFactory = TransformerFactory.newInstance();
+        TransformerFactory transfomerFactory = newTransformerFactory();
 
         // Obtain the XSLT transformer
         Transformer transformer = transfomerFactory.newTransformer(new StreamSource(xslPath));
@@ -201,7 +201,7 @@ public class VisualizerImpl implements IVisualizer {
         StreamSource source = new StreamSource(new StringReader(inputString.toString()));
  
         // Create an instance of the TransformerFactory
-        TransformerFactory transfomerFactory = TransformerFactory.newInstance();
+        TransformerFactory transfomerFactory = newTransformerFactory();
 
         // Obtain the XSLT transformer
         Transformer transformer = transfomerFactory.newTransformer(new StreamSource(xslPath));         
@@ -217,6 +217,17 @@ public class VisualizerImpl implements IVisualizer {
 	}
 	
 
+
+	/**
+	 * Method to create the XSLT transformer factory.
+	 * The visualization stylesheets require XSLT 2.0 or newer, so Saxon is used explicitly.
+	 * TransformerFactory.newInstance() would return whichever implementation is registered in
+	 * META-INF/services of the jar-with-dependencies, which may be Xalan (XSLT 1.0 only).
+	 * @return Saxon transformer factory
+	 */
+	private static TransformerFactory newTransformerFactory() {
+		return new net.sf.saxon.TransformerFactoryImpl();
+	}
 
 	/**
 	 * Method to create PDF transformation and save result to file.
@@ -241,7 +252,7 @@ public class VisualizerImpl implements IVisualizer {
 	      Fop fop;                
 	      fop = fopFactory.newFop(MimeConstants.MIME_PDF, foUserAgent, out);    
 	      // Setup XSLT
-	      TransformerFactory factory = TransformerFactory.newInstance();
+	      TransformerFactory factory = newTransformerFactory();
 	      Transformer transformer = factory.newTransformer(new StreamSource(xslPath));        
 	      // Set language of visualization labels
 	      transformer.setParameter("lang", AppProperties.prop.getProperty("viz.language"));
